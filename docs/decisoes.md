@@ -71,18 +71,35 @@ Status possíveis: `Aceita` · `Revisitar` · `Substituída`.
   Dívida: `recommendation.service.ts` também expõe `listProfiles()` e `listCatalog()`,
   concentrando leitura de dados que em produção teria repositórios próprios.
 
+### D03 — Monorepo com `frontend/` e `backend/`
+**Status:** Aceita
+
+- **Contexto:** três integrantes trabalhando em paralelo e entrega por um único link de repositório,
+  conforme o enunciado.
+- **Decisão:** um repositório com `frontend/` (Vite) e `backend/` (Node), mais `docs/` e `API.md` na raiz.
+  Cada pacote tem seu próprio `package.json` e `node_modules`; um `package.json` raiz opcional
+  orquestra os dois com `concurrently`.
+- **Alternativas:** dois repositórios (dobraria o custo de coordenação e de entrega);
+  npm workspaces (adiantaria complexidade de hoisting sem benefício na PoC);
+  backend dentro de `frontend/src` (runtimes distintos: browser e Node não compartilham build).
+- **Consequências:** um link para entregar, histórico único, fácil de clonar e rodar.
+  Dívida: sem workspaces, cada pacote instala dependências separadamente.
+
 ### D04 — No backend, tipos dentro dos módulos sem pasta `types/`
 **Status:** Aceita
 
 - **Contexto:** a árvore de pastas do backend foi acordada e não deveria crescer.
 - **Decisão:** tipos de domínio vivem no módulo mais baixo da cadeia:
   `ContentItem` e `LLMClient` em `ai/llm/llmClient.ts`; `Profile`, `Mood` e `ViewingContext`
-  em `ai/contextAnalyzer.ts`; `QueueItem` em `ai/queueBuilder.ts`.
+  em `ai/contextAnalyzer.ts`; `QueueItem` em `ai/queueBuilder.ts`.  
+  Escopo: a decisão vale **apenas para o backend**. O frontend mantém `src/types/`
+  (`content.ts`, `profile.ts`, `recommendation.ts`), porque ali os tipos são compartilhados
+  entre componentes, hooks e services sem uma cadeia de camadas única. Não é contradição.
 - **Alternativas:** criar `src/types/` (mais organizado, mas altera a árvore combinada).
 - **Consequências:** zero imports circulares e nenhum arquivo extra.
   Dívida: tipos de conteúdo morarem junto do contrato do LLM é conceitualmente impuro;
   extrair para `types/` é o primeiro refactor pós-PoC.
-
+  
 ### D05 — Catálogo unificado em `data/catalog.json`, com mídia real
 **Status:** Aceita
 
@@ -104,7 +121,7 @@ Status possíveis: `Aceita` · `Revisitar` · `Substituída`.
   variando gêneros favoritos, humor padrão e limite de classificação etária.
 - **Alternativas:** CRUD com banco (consomiria tempo da demo sem provar a tese da IA).
 - **Consequências:** troca de perfil altera a fila de forma visível, provando a personalização.
-  Dívida declarada: sem persistência, sem login, sem históricoassistido.
+  Dívida declarada: sem persistência, sem login, sem histórico assistido.
 
 ### D07 — Recomendação em dois estágios: híbrido determinístico antes do LLM
 **Status:** Aceita
@@ -152,6 +169,13 @@ Status possíveis: `Aceita` · `Revisitar` · `Substituída`.
   esconder o fallback (desonesto e contrário ao enunciado).
 - **Consequências:** a demo nunca trava e o público sabe exatamente qual motor rodou.
   Dívida: sem chave configurada, a PoC roda em modo degradado — a chave é obrigatória na apresentação.
+- **Distinção importante:** existem dois fallbacks diferentes no sistema.
+  O de D10 é **no backend**: o LLM caiu, o motor híbrido assume, e a recomendação
+  continua sendo processamento real de IA — sinalizado por `engine.llm.used = false`.
+  O segundo é **no frontend** (`mocks/fallbackQueue.ts`): a API inteira está fora do ar e uma
+  fila hardcoded é exibida. Esse é o **único ponto da PoC onde a recomendação é simulada**,
+  registrado como limitação 17 e sinalizado na UI como modo offline.
+  Ver Diagrama 9 em `arquitetura.md`.
 
 ### D11 — Esquema próprio de deep link `sintonia://`
 **Status:** Aceita
@@ -278,6 +302,17 @@ Exigido pelo enunciado. Nada abaixo está escondido no código.
 15. Paginação/refresh incremental da fila e recomendação em tempo real via WebSocket.
 16. Integração com APIs comerciais de catálogo ou com o middleware real da TV 3.0.
 
+Itens identificados na revisão cruzada entre `arquitetura.md`, `API.md` e o código.
+A numeração 1–16 foi preservada porque é referenciada por outros documentos
+(`API.md` §9 cita a limitação 9).
+
+17. `frontend/src/mocks/fallbackQueue.ts`: fila de reserva exibida quando a API está
+    inacessível. **Único ponto da PoC em que a recomendação é simulada**, distinto do
+    fallback heurístico do backend (D10), que continua sendo IA real. Deve ser sinalizado
+    na interface como modo offline.
+18. `frontend/src/components/profile/ProfileEditor.tsx`: previsto na árvore, **fora de escopo**.
+    Não existe endpoint de criação ou edição de perfis (`API.md` §13). A UI apenas seleciona
+    entre os três perfis fixos.
 ---
 
 ## 6. Riscos da demonstração e mitigações

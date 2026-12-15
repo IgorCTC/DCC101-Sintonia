@@ -459,6 +459,21 @@ Subconjunto de `ContentItem` mais os campos de decisão:
 | `deepLink`, `mediaUrl` | string | Alvo do deep link e mídia a tocar |
 | demais | — | `id`, `title`, `synopsis`, `sourceType`, `provider`, `channel?`, `genres`, `durationMinutes`, `poster?` |
 
+flowchart TD
+    req["GET /api/recommendations"] --> mood{"mood informado<br/>e fora do enum?"}
+    mood -->|sim| e400["400<br/>error + allowed"]
+    mood -->|não| clamp["clamp de limit em 1..20<br/>não numérico vira 8"]
+    clamp --> prof{"profileId existe em PROFILES?"}
+    prof -->|não| e404["404<br/>Perfil não encontrado"]
+    prof -->|sim| pipe["pipeline de IA"]
+    pipe --> llm{"LLM utilizável?"}
+    llm -->|sim| ok1["200 · engine.llm.used = true"]
+    llm -->|não| ok2["200 · engine.llm.used = false<br/>fallback heurístico"]
+    pipe -->|exceção não prevista| e500["500<br/>Erro ao gerar a fila"]
+    unknown["rota inexistente"] --> html["404 HTML padrão do Express<br/>sem handler global — D17"]
+
+    style ok2 fill:#fff3cd
+    style html stroke-dasharray: 5 5
 ---
 
 ## 8. Pipeline de recomendação (referência rápida)
@@ -470,6 +485,9 @@ openaiClient     → reordena e justifica (LLM real, timeout 12 s)
 queueBuilder     → fusão 0,6 LLM + 0,4 heurística; máx. 2 itens seguidos por fonte
 ```
 
+Diagramas correspondentes em `docs/arquitetura.md`:
+**Diagrama 3** (sequência da requisição), **Diagrama 4** (validação e status) e
+**Diagrama 5** (transformação dos dados).
 Pesos do score heurístico: gênero 0,35 · humor 0,25 · faixa horária 0,15 ·
 duração 0,10 · popularidade 0,15. Detalhes e justificativas em `docs/decisoes.md` (D07–D09).
 
@@ -484,6 +502,8 @@ duração 0,10 · popularidade 0,15. Detalhes e justificativas em `docs/decisoes
 
 O frontend interpreta a URI, mas reproduz usando `mediaUrl`, mantendo o player montado.
 Nesta PoC os links não abrem apps de terceiros (limitação 9 de `docs/decisoes.md`).
+
+Fluxo de resolução no frontend: **Diagrama 8** em `docs/arquitetura.md`.
 
 ---
 
@@ -505,6 +525,13 @@ const { queue, engine, context } = await response.json();
 // queue[i].reason   → texto exibido no card do feed
 // engine.llm.used   → badge "IA generativa" vs "motor híbrido"
 ```
+
+**Fallback do cliente.** Se a API estiver inacessível (rede caída, backend não iniciado), o
+frontend pode exibir `mocks/fallbackQueue.ts`. Essa é a **única situação em que a recomendação
+é simulada** — limitação 17 de `docs/decisoes.md` — e deve ser sinalizada na UI como modo offline.
+
+Não confundir com o modo degradado da seção 6.5: ali a API respondeu 200 e o motor híbrido
+processou a fila de verdade, apenas sem a reordenação do LLM.
 
 ---
 
@@ -547,6 +574,9 @@ Declarado para evitar expectativa errada sobre o contrato:
 - Paginação, `?genre=`, `?sourceType=` e refresh incremental da fila.
 - Autenticação, rate limiting, cache e versionamento (`/api/v1`).
 - WebSocket/SSE para atualização da fila em tempo real.
+
+- `GET /api/profiles/:id`, criação e edição de perfis.
+- Editor de perfis na UI (`ProfileEditor.tsx`): previsto na árvore, sem endpoint correspondente — limitação 18 de `docs/decisoes.md`.
 
 ---
 
