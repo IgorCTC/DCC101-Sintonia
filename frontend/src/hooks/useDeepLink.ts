@@ -1,16 +1,18 @@
 import { useCallback } from 'react';
 import { useAppStore } from '../store';
-//import { parseDeepLink } from '../utils/deepLink';
+import { parseDeepLink } from '../utils/deepLink';
+import { sfx } from '../utils/sound';
 import type { QueueItem } from '../types/recommendation';
 
 export function useDeepLink() {
-  const { setSource, setTransitioning, navigate } = useAppStore();
-  
   const navigateToItem = useCallback((item: QueueItem) => {
-    setSource(item);
-    navigate('watching');        // item selecionado → tela de reprodução
-    setTimeout(() => setTransitioning(false), 800);
-  }, [setSource, setTransitioning, navigate]);
-  
+    const parsed = parseDeepLink(item.deepLink);
+    const s = useAppStore.getState();
+    s.setSource(item);
+    s.navigate('watching');
+    if (parsed.kind === 'tune') sfx.zap();
+    else sfx.select();
+  }, []);
+
   return { navigateToItem };
 }

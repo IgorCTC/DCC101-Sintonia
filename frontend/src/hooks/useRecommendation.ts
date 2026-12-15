@@ -1,34 +1,42 @@
 import { useCallback } from 'react';
 import { useAppStore } from '../store';
 import { fetchRecommendations } from '../services/recommendationApi';
+import { ApiError } from '../services/apiClient';
 import { fallbackQueue } from '../mocks/fallbackQueue';
-import type { Mood } from '../types/content';
 
 export function useRecommendation() {
-  const { activeProfile, moodOverride, setQueue, setFallbackQueue, setLoading, setError } = useAppStore();
+  const setLoading = useAppStore((s) => s.setLoading);
+  const setError = useAppStore((s) => s.setError);
+  const setQueue = useAppStore((s) => s.setQueue);
+  const setFallbackQueue = useAppStore((s) => s.setFallbackQueue);
 
-  const loadQueue = useCallback(async (mood?: Mood) => {
-    if (!activeProfile) return;
+  const loadQueue = useCallback(async (): Promise<boolean> => {
+    const s = useAppStore.getState();
+    const profile = s.activeProfile;
+    if (!profile) return false;
+    if (s.isLoading) return true;
 
+    const mood = s.moodOverride ?? undefined;
+    const key = `${profile.id}|${mood ?? 'auto'}`;
     setLoading(true);
     setError(null);
-
     try {
-      const response = await fetchRecommendations({
-        profileId: activeProfile.id,
-        mood: mood ?? moodOverride ?? undefined,
-        limit: 8,
-      });
-      setQueue(response);
+      const response = await fetchRecommendations({ profileId: profile.id, mood, limit: 8 });
+      setQueue(response, key);
+      return true;
     } catch (err) {
-      // Limitação 17: API inteira fora do ar → fila hardcoded
-      console.warn('[Sintonia] API indisponível, usando fallback local:', err);
-      setFallbackQueue(fallbackQueue);
-      setError('Modo offline — fila de reserva ativada');
+      const status = err instanceof ApiError ? err.status : 0;
+      setFallbackQueue(fallbackQueue, key);
+      setError(
+        status === 404
+          ? 'Perfil local — exibindo fila de demonstração.'
+          : 'API indisponível — modo de demonstração ativado.',
+      );
+      return true;
     } finally {
       setLoading(false);
     }
-  }, [activeProfile, moodOverride, setQueue, setFallbackQueue, setLoading, setError]);
+  }, [setLoading, setError, setQueue, setFallbackQueue]);
 
   return { loadQueue };
 }

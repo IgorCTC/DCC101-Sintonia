@@ -1,7 +1,6 @@
-import type  { StateCreator } from 'zustand';
+import type { StateCreator } from 'zustand';
 import type { QueueItem } from '../../types/recommendation';
 import type { Transition } from '../../types/content';
-
 
 export type PlayerState = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -10,10 +9,12 @@ export interface PlayerSlice {
   playerState: PlayerState;
   isTransitioning: boolean;
   transitionType: Transition | null;
+  progress: number;
+  duration: number;
   setSource: (item: QueueItem) => void;
   setPlayerState: (state: PlayerState) => void;
-  setTransitioning: (transitioning: boolean, type?: Transition | null) => void;
-  skipToNext: () => void;
+  setTransitioning: (v: boolean) => void;
+  setProgress: (time: number, duration: number) => void;
 }
 
 export const createPlayerSlice: StateCreator<PlayerSlice> = (set) => ({
@@ -21,8 +22,18 @@ export const createPlayerSlice: StateCreator<PlayerSlice> = (set) => ({
   playerState: 'idle',
   isTransitioning: false,
   transitionType: null,
-  setSource: (item) => set({ currentItem: item, playerState: 'loading', isTransitioning: true, transitionType: item.transition }),
+  progress: 0,
+  duration: 0,
+  setSource: (item) =>
+    set({
+      currentItem: item,
+      playerState: 'loading',
+      isTransitioning: true,
+      transitionType: item.transition,
+      progress: 0,
+      duration: 0,
+    }),
   setPlayerState: (state) => set({ playerState: state }),
-  setTransitioning: (transitioning, type) => set({ isTransitioning: transitioning, transitionType: type ?? null }),
-  skipToNext: () => set({ playerState: 'loading' }), // feedSlice avança a posição
+  setTransitioning: (v) => set({ isTransitioning: v }),
+  setProgress: (time, duration) => set({ progress: time, duration }),
 });

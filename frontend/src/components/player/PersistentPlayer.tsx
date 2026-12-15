@@ -1,36 +1,67 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAppStore } from '../../store';
-import { usePlayer } from '../../hooks/usePlayer';
+import { useVideoEngine } from '../../hooks/usePlayer';
+import { useZap } from '../../hooks/useZap';
 import { TransitionOverlay } from './TransitionOverlay';
 import { PlayerControls } from './PlayerControls';
+import { Logo } from '../ui/icons';
+import { sfx } from '../../utils/sound';
+
 /**
- * D12: Este componente NUNCA desmonta.
- * Vive acima do roteador no App.tsx.
- * Trocar de rota ou de item apenas troca a fonte (src), nunca destrói o player.
+ * D12: este componente NUNCA desmonta. Vive acima das páginas no App.tsx.
+ * Trocar de página ou de item apenas troca a fonte (src), nunca destrói o player.
  */
 export function PersistentPlayer() {
-  const { currentItem, isTransitioning, playerState } = useAppStore();
-  const { videoRef, play, handleError, handleEnded } = usePlayer();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const currentItem = useAppStore((s) => s.currentItem);
+  const isTransitioning = useAppStore((s) => s.isTransitioning);
+  const playerState = useAppStore((s) => s.playerState);
+  const setPlayerState = useAppStore((s) => s.setPlayerState);
+  const setTransitioning = useAppStore((s) => s.setTransitioning);
+  const { next } = useZap();
+  const errorCount = useRef(0);
 
   useEffect(() => {
-    if (currentItem?.mediaUrl && videoRef.current) {
-      videoRef.current.src = currentItem.mediaUrl;
-      videoRef.current.load();
-      play();
+    if (playerState === 'playing') errorCount.current = 0;
+  }, [playerState]);
+
+  const handleError = () => {
+    errorCount.current += 1;
+    const len = useAppStore.getState().queue.length;
+    if (errorCount.current >= Math.max(len, 1)) {
+      setPlayerState('error');
+      setTransitioning(false);
+      sfx.error();
+    } else {
+      void next();
     }
-  }, [currentItem?.mediaUrl]);
+  };
+
+  useVideoEngine(videoRef, { onEnded: () => void next(), onError: handleError });
+
+  useEffect(() => {
+    if (!isTransitioning) return;
+    const t = window.setTimeout(() => setTransitioning(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [isTransitioning, setTransitioning]);
 
   return (
-    <div className="fixed inset-0 z-0 bg-black">
-      <video
-        ref={videoRef}
-        className="w-full h-full object-contain"
-        onError={handleError}
-        onEnded={handleEnded}
-        playsInline
-      />
-      {isTransitioning && <TransitionOverlay type={currentItem?.transition} />}
-      {playerState === 'playing' && <PlayerControls />}
+    <div className="fixed inset-0 z-0 bg-night-950">
+      <video ref={videoRef} className="h-full w-full object-contain" playsInline />
+      {!currentItem && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+          <Logo className="h-24 w-24 animate-pulse-soft" />
+          <span className="text-gradient font-display text-3xl font-bold">Sintonia</span>
+        </div>
+      )}
+      {isTransitioning && currentItem && <TransitionOverlay item={currentItem} />}
+      {playerState === 'loading' && !isTransitioning && currentItem && (
+        <div className="chip absolute left-1/2 top-8 -translate-x-1/2 border border-white/10 bg-night-950/70 text-mist-300">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-signal-400 border-t-transparent" />
+          Carregando…
+        </div>
+      )}
+      {currentItem && (playerState === 'playing' || playerState === 'paused') && <PlayerControls />}
     </div>
   );
 }

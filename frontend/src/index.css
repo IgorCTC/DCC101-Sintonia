@@ -1,0 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Noite de sinal — fundo */
+  --color-night-950: #04060d;
+  --color-night-900: #070b16;
+  --color-night-850: #0a0f1e;
+  --color-night-800: #0d1426;
+  --color-night-700: #141d36;
+  --color-night-600: #1d2947;
+
+  /* Sinal — ciano elétrico (broadcast) */
+  --color-signal-300: #7df3ff;
+  --color-signal-400: #38e8ff;
+  --color-signal-500: #00d9f5;
+  --color-signal-600: #00a8c4;
+
+  /* Pulso — magenta (motor de IA) */
+  --color-pulse-300: #ff8ac6;
+  --color-pulse-400: #ff5fb0;
+  --color-pulse-500: #ff2e9a;
+
+  /* No ar — âmbar (grade/heurística) */
+  --color-onair-300: #ffd98a;
+  --color-onair-400: #ffc24d;
+  --color-onair-500: #ffb020;
+
+  /* Ao vivo — vermelho */
+  --color-live-400: #ff6b85;
+  --color-live-500: #ff3b5c;
+
+  /* OK — verde ácido */
+  --color-ok-300: #9ffbd0;
+  --color-ok-400: #5cf5a8;
+  --color-ok-500: #2ee58a;
+
+  /* Névoa — neutros frios de texto */
+  --color-mist-100: #f2f6ff;
+  --color-mist-300: #c6cee6;
+  --color-mist-500: #8e97b4;
+  --color-mist-700: #5c6584;
+
+  --animate-fade-up: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-aurora-a: aurora-a 26s ease-in-out infinite alternate;
+  --animate-aurora-b: aurora-b 34s ease-in-out infinite alternate;
+  --animate-aurora-c: aurora-c 40s ease-in-out infinite alternate;
+  --animate-tune: tune 1s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-live-dot: live-dot 1.6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes aurora-a {
+    from { transform: translate(-8%, -4%) scale(1); }
+    to { transform: translate(10%, 8%) scale(1.25); }
+  }
+  @keyframes aurora-b {
+    from { transform: translate(6%, 10%) scale(1.1); }
+    to { transform: translate(-10%, -6%) scale(0.9); }
+  }
+  @keyframes aurora-c {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to { transform: translate(-6%, 10%) rotate(25deg); }
+  }
+  @keyframes tune {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+  @keyframes live-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-night-950 font-body text-mist-100 antialiased;
+    overflow: hidden;
+  }
+  ::selection { @apply bg-signal-500/40 text-white; }
+
+  /* Scrollbar na linguagem visual do app */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-signal-600) var(--color-night-800);
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-night-800); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--color-signal-500), var(--color-pulse-500));
+    border-radius: 999px;
+    border: 2px solid var(--color-night-800);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--color-signal-300), var(--color-pulse-300));
+  }
+
+  /* Foco de TV (D-pad): anel + escala, sempre visível */
+  [data-focusable] {
+    @apply select-none;
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s, background-color 0.22s, border-color 0.22s, opacity 0.3s;
+  }
+  [data-focusable]:focus {
+    outline: none;
+    transform: scale(1.045);
+    z-index: 20;
+    box-shadow:
+      0 0 0 3px var(--color-night-950),
+      0 0 0 6px var(--color-signal-400),
+      0 8px 40px -6px color-mix(in srgb, var(--color-signal-500) 55%, transparent);
+  }
+  [data-focusable]:active { transform: scale(0.97); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Overscan / área segura de TV */
+  .tv-safe { padding: clamp(24px, 5vh, 64px) clamp(24px, 5vw, 84px); }
+
+  .text-gradient {
+    background: linear-gradient(92deg, var(--color-signal-300), var(--color-pulse-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .panel { @apply rounded-3xl border border-white/10 bg-night-800/70 backdrop-blur-md; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold; }
+  .kbd {
+    @apply inline-flex items-center justify-center rounded-md border border-white/15 bg-night-800 px-2 py-0.5 text-[11px] font-semibold text-mist-300;
+    min-width: 1.6rem;
+  }
+  .scanlines {
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 3px);
+  }
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-display text-base font-bold text-night-950;
+    background: linear-gradient(92deg, var(--color-signal-400), var(--color-pulse-400));
+    box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--color-pulse-500) 60%, transparent);
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3.5 font-semibold text-mist-100;
+  }
+  .btn-ghost:hover { @apply border-white/30 bg-white/10; }
+}

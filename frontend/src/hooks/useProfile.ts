@@ -4,21 +4,26 @@ import { fetchProfiles } from '../services/profileApi';
 import type { Profile } from '../types/profile';
 
 export function useProfile() {
-  const { setProfiles, setActiveProfile, navigate } = useAppStore();
+  const setProfiles = useAppStore((s) => s.setProfiles);
+  const setActiveProfile = useAppStore((s) => s.setActiveProfile);
+  const navigate = useAppStore((s) => s.navigate);
 
   const loadProfiles = useCallback(async () => {
     try {
       const profiles = await fetchProfiles();
-      setProfiles(profiles);
-    } catch (err) {
-      console.error('[Sintonia] Erro ao carregar perfis:', err);
+      if (profiles.length > 0) setProfiles(profiles);
+    } catch {
+      console.warn('[Sintonia] API de perfis indisponível — usando perfis locais.');
     }
   }, [setProfiles]);
 
-  const selectProfile = useCallback((profile: Profile) => {
-    setActiveProfile(profile);
-    navigate('home');            // perfil escolhido → feed
-  }, [setActiveProfile, navigate]);;
-  
+  const selectProfile = useCallback(
+    (profile: Profile) => {
+      setActiveProfile(profile);
+      navigate('home');
+    },
+    [setActiveProfile, navigate],
+  );
+
   return { loadProfiles, selectProfile };
 }

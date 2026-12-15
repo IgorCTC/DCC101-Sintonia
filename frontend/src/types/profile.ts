@@ -7,4 +7,5 @@ export interface Profile {
   preferredMood: Mood;
   ageRatingLimit: number;
   avatarUrl?: string;
+  avatarHue?: number;
 }

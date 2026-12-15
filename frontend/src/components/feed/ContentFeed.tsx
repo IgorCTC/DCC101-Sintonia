@@ -1,36 +1,37 @@
-import { useAppStore } from '../../store';
+import type { ReactNode } from 'react';
 import { ContentCard } from './ContentCard';
-import { QueueIndicator } from './QueueIndicator';
-import { Focusable } from '../navigation/Focusable';
-import { useDeepLink } from '../../hooks/useDeepLink';
+import type { QueueItem } from '../../types/recommendation';
 
-export function ContentFeed() {
-  const { queue, isLoading, isOfflineMode } = useAppStore();
-  const { navigateToItem } = useDeepLink();
+interface Props {
+  title: string;
+  items: QueueItem[];
+  currentId?: string | null;
+  onPlay: (index: number) => void;
+  indicator?: ReactNode;
+  className?: string;
+}
 
-  if (isLoading) {
-    return <div className="text-white text-center py-8">Gerando recomendações...</div>;
-  }
-
+export function ContentFeed({ title, items, currentId, onPlay, indicator, className = '' }: Props) {
   return (
-    <div className="px-8 py-4">
-      <QueueIndicator />
-      {isOfflineMode && (
-        <div className="bg-yellow-600 text-white px-3 py-1 rounded text-sm mb-4 inline-block">
-          ⚠️ Modo offline — fila de reserva
-        </div>
-      )}
-      <div className="flex gap-4 overflow-x-auto pb-4 snap-x">
-        {queue.map((item, index) => (
-          <Focusable
-            key={item.id}
-            onActivate={() => navigateToItem(item)}
-            className="snap-start shrink-0"
-          >
-            <ContentCard item={item} position={index} />
-          </Focusable>
+    <section className={className}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-3 font-display text-xl font-bold">
+          {title}
+          <span className="chip border border-white/10 bg-white/5 text-mist-500">{items.length} itens</span>
+        </h2>
+        {indicator}
+      </div>
+      <div className="-my-4 flex snap-x gap-5 overflow-x-auto px-1 py-6">
+        {items.map((item, i) => (
+          <ContentCard
+            key={`${item.id}-${i}`}
+            item={item}
+            position={i}
+            isCurrent={item.id === currentId}
+            onPlay={() => onPlay(i)}
+          />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

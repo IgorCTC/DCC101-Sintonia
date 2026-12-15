@@ -9,9 +9,8 @@ interface RecommendationParams {
 }
 
 export async function fetchRecommendations(params: RecommendationParams): Promise<RecommendationResponse> {
-  const searchParams = new URLSearchParams({ profileId: params.profileId });
-  if (params.mood) searchParams.set('mood', params.mood);
-  if (params.limit) searchParams.set('limit', String(params.limit));
-
-  return apiFetch<RecommendationResponse>(`/recommendations?${searchParams.toString()}`);
+  const q = new URLSearchParams({ profileId: params.profileId });
+  if (params.mood) q.set('mood', params.mood);
+  if (params.limit) q.set('limit', String(params.limit));
+  return apiFetch<RecommendationResponse>(`/recommendations?${q.toString()}`);
 }

@@ -1,21 +1,8 @@
-// Navegação D-pad estilo TV (D16)
 type Direction = 'up' | 'down' | 'left' | 'right';
 
-const FOCUSABLE_SELECTOR = '[data-focusable="true"]';
+const SELECTOR = '[data-focusable="true"]:not([disabled])';
 
-export function handleDpadNavigation(event: KeyboardEvent): void {
-  const direction = mapKeyToDirection(event.key);
-  if (!direction) return;
-
-  const focused = document.activeElement as HTMLElement;
-  if (!focused?.hasAttribute('data-focusable')) return;
-
-  event.preventDefault();
-  const next = findNextFocusable(focused, direction);
-  next?.focus();
-}
-
-function mapKeyToDirection(key: string): Direction | null {
+function mapKey(key: string): Direction | null {
   switch (key) {
     case 'ArrowUp': return 'up';
     case 'ArrowDown': return 'down';
@@ -25,30 +12,65 @@ function mapKeyToDirection(key: string): Direction | null {
   }
 }
 
-function findNextFocusable(current: HTMLElement, direction: Direction): HTMLElement | null {
-  const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-  const currentRect = current.getBoundingClientRect();
+function isTyping(el: Element | null): boolean {
+  const tag = el?.tagName;
+  return (
+    tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+    (el as HTMLElement | null)?.isContentEditable === true
+  );
+}
 
+function center(r: DOMRect) {
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+function findNext(current: HTMLElement, all: HTMLElement[], dir: Direction): HTMLElement | null {
+  const a = center(current.getBoundingClientRect());
   let best: HTMLElement | null = null;
-  let bestDistance = Infinity;
+  let bestScore = Infinity;
 
   for (const el of all) {
     if (el === current) continue;
-    const rect = el.getBoundingClientRect();
-    const distance = getDistanceInDirection(currentRect, rect, direction);
-    if (distance !== null && distance < bestDistance) {
+    const b = center(el.getBoundingClientRect());
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    let primary: number;
+    let cross: number;
+    switch (dir) {
+      case 'right': primary = dx; cross = Math.abs(dy); break;
+      case 'left': primary = -dx; cross = Math.abs(dy); break;
+      case 'down': primary = dy; cross = Math.abs(dx); break;
+      case 'up': primary = -dy; cross = Math.abs(dx); break;
+    }
+    if (primary < 8) continue;
+    const score = primary + cross * 2.2;
+    if (score < bestScore) {
       best = el;
-      bestDistance = distance;
+      bestScore = score;
     }
   }
   return best;
 }
 
-function getDistanceInDirection(from: DOMRect, to: DOMRect, dir: Direction): number | null {
-  switch (dir) {
-    case 'right': return to.left >= from.right ? to.left - from.right : null;
-    case 'left': return from.left >= to.right ? from.left - to.right : null;
-    case 'down': return to.top >= from.bottom ? to.top - from.bottom : null;
-    case 'up': return from.top >= to.bottom ? from.top - to.bottom : null;
+export function handleDpadNavigation(event: KeyboardEvent): void {
+  const dir = mapKey(event.key);
+  if (!dir) return;
+  if (isTyping(document.activeElement)) return;
+
+  const all = Array.from(document.querySelectorAll<HTMLElement>(SELECTOR)).filter(
+    (el) => !el.closest('[data-hidden="true"]') && el.getBoundingClientRect().width > 0,
+  );
+  if (all.length === 0) return;
+
+  const current = document.activeElement as HTMLElement | null;
+  if (!current || !current.matches(SELECTOR)) {
+    event.preventDefault();
+    all[0].focus();
+    return;
+  }
+  const next = findNext(current, all, dir);
+  if (next) {
+    event.preventDefault();
+    next.focus();
   }
 }

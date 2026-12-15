@@ -1,5 +1,7 @@
 import type { Mood, SourceType, Transition } from './content';
 
+export type { Mood, SourceType, Transition } from './content';
+
 export interface ViewingContext {
   profileId: string;
   mood: Mood;
@@ -23,13 +25,8 @@ export interface QueueItem {
 }
 
 export interface EngineInfo {
-  llm: {
-    used: boolean;
-    model: string;
-  };
-  hybrid: {
-    candidatesCount: number;
-  };
+  llm: { used: boolean; model: string };
+  hybrid: { candidatesCount: number };
 }
 
 export interface RecommendationResponse {

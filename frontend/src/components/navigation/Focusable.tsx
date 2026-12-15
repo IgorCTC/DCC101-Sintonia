@@ -1,35 +1,45 @@
-import React, { useRef, useEffect } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 interface FocusableProps {
-  children: React.ReactNode;
+  children?: ReactNode;
   onActivate?: () => void;
   className?: string;
+  style?: CSSProperties;
   autoFocus?: boolean;
+  disabled?: boolean;
+  ariaLabel?: string;
 }
 
-export function Focusable({ children, onActivate, className, autoFocus }: FocusableProps) {
-  const ref = useRef<HTMLDivElement>(null);
+export function Focusable({
+  children,
+  onActivate,
+  className = '',
+  style,
+  autoFocus,
+  disabled,
+  ariaLabel,
+}: FocusableProps) {
+  const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (autoFocus) ref.current?.focus();
-  }, [autoFocus]);
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onActivate?.();
-    }
-  };
+    if (autoFocus && !disabled) ref.current?.focus();
+  }, [autoFocus, disabled]);
 
   return (
-    <div
+    <button
       ref={ref}
+      type="button"
       data-focusable="true"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      className={`focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-lg transition-all ${className ?? ''}`}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      style={style}
+      onClick={() => onActivate?.()}
+      onFocus={(e) =>
+        e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+      }
+      className={`relative cursor-pointer appearance-none text-left disabled:pointer-events-none disabled:opacity-40 ${className}`}
     >
       {children}
-    </div>
+    </button>
   );
 }
