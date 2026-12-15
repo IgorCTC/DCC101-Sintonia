@@ -16,7 +16,10 @@ O Sintonia propõe um agente de recomendação de conteúdo de TV 3.0 abordando 
 # Tecnologias
 ## Stack da prova de conceito
 - Tecnologias web:
-    - React+Typescript
-    - Vite.js
-    
+    - Frontend:
+        - React+Typescript
+        - Vite.js
+        - Tailwind CSS
+    - Backend:
+        - Node.js
 ## Engine de IA:
