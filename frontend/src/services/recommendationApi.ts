@@ -1,35 +1,17 @@
-export interface RecommendationItem {
-  id: string;
-  title: string;
-  sourceType: 'vod' | 'broadcast';
-  app?: string;
-  channel?: number;
-  deepLink: string;
-  reason: string;
-}
+import { apiFetch } from './apiClient';
+import type { RecommendationResponse } from '../types/recommendation';
+import type { Mood } from '../types/content';
 
-export interface RecommendationResponse {
+interface RecommendationParams {
   profileId: string;
-  mood: string;
-  generatedAt: string;
-  source: string;
-  queue: RecommendationItem[];
+  mood?: Mood;
+  limit?: number;
 }
 
-export async function getRecommendations(
-  profileId: string,
-  mood?: string
-): Promise<RecommendationResponse> {
-  const params = new URLSearchParams({
-    profileId,
-    mood: mood ?? 'neutro',
-  });
+export async function fetchRecommendations(params: RecommendationParams): Promise<RecommendationResponse> {
+  const searchParams = new URLSearchParams({ profileId: params.profileId });
+  if (params.mood) searchParams.set('mood', params.mood);
+  if (params.limit) searchParams.set('limit', String(params.limit));
 
-  const response = await fetch(`/api/recommendations?${params.toString()}`);
-
-  if (!response.ok) {
-    throw new Error('Erro ao buscar recomendações');
-  }
-
-  return response.json();
+  return apiFetch<RecommendationResponse>(`/recommendations?${searchParams.toString()}`);
 }
