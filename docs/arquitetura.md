@@ -4,8 +4,8 @@
 │   React + TS + Vite + Tailwind  (simula o ambiente da TV)   │
 │                                                             │
 │  ┌─────────────┐  ┌──────────────┐  ┌───────────────────┐   │
-│  │  Profile     │  │  Feed        │  │  Persistent Media│   │
-│  │  Manager UI  │  │  Infinito    │  │  Player (sempre  │   │
+│  │  Profile    │  │  Feed        │  │  Persistent Media │   │
+│  │  Manager UI │  │  Infinito    │  │  Player (sempre   │   │
 │  │             │  │  (recomendações)│ │  montado)       │   │
 │  └─────────────┘  └──────────────┘  └───────────────────┘   │
 │          │                │                     │           │
@@ -23,7 +23,7 @@
 │  │ (perfis,     │  │ (metadados   │  │ (orquestra fila   │  │
 │  │ preferências)│  │ unificados)  │  │ contínua)         │  │
 │  └──────────────┘  └──────────────┘  └─────────┬─────────┘  │
-└────────────────────────────────────────────────┼───────────┘
+└────────────────────────────────────────────────┼────────────┘
                                                  │
 ┌────────────────────────────────────────────────┴────────────┐
 │                    AI ENGINE (Motor de IA)                  │
@@ -143,3 +143,5 @@ DCC101-Sintonia/
 │    └── server.ts
 └── scripts/
     └── dev.sh                              # Sobe frontend + backend juntos
+
+# Fluxo do backend
