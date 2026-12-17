@@ -12,8 +12,8 @@
     "popularity": 0.72,
     "releaseYear": 2008,
     "deepLink": "sintonia://play?provider=sintonia-play&id=vod-001",
-    "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    "poster": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg"
+    "mediaUrl": "https://media.w3.org/2010/05/bunny/movie.mp4",
+    "poster": "https://media.w3.org/2010/05/bunny/poster.png"
   },
   {
     "id": "vod-002",
@@ -28,8 +28,8 @@
     "popularity": 0.68,
     "releaseYear": 2010,
     "deepLink": "sintonia://play?provider=sintonia-play&id=vod-002",
-    "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
-    "poster": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg"
+    "mediaUrl": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+    "poster": "https://media.w3.org/2010/05/sintel/poster.png"
   },
   {
     "id": "vod-003",
@@ -44,8 +44,7 @@
     "popularity": 0.61,
     "releaseYear": 2012,
     "deepLink": "sintonia://play?provider=sintonia-play&id=vod-003",
-    "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-    "poster": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg"
+    "mediaUrl": "https://test-streams.mux.dev/tos_ismc/main.m3u8"
   },
   {
     "id": "vod-004",
@@ -60,8 +59,7 @@
     "popularity": 0.44,
     "releaseYear": 2006,
     "deepLink": "sintonia://play?provider=sintonia-play&id=vod-004",
-    "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-    "poster": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg"
+    "mediaUrl": "https://mdn.github.io/shared-assets/videos/flower.mp4"
   },
   {
     "id": "vod-005",
@@ -76,7 +74,7 @@
     "popularity": 0.35,
     "releaseYear": 2015,
     "deepLink": "sintonia://play?provider=sintonia-play&id=vod-005",
-    "mediaUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+    "mediaUrl": "https://media.w3.org/2010/05/bunny/trailer.mp4"
   },
   {
     "id": "ch-005",
@@ -92,7 +90,7 @@
     "popularity": 0.80,
     "releaseYear": 2026,
     "deepLink": "sintonia://tune?channel=5",
-    "mediaUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    "mediaUrl": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
     "broadcastWindow": { "startHour": 18, "endHour": 24 }
   },
   {
@@ -126,7 +124,7 @@
     "popularity": 0.48,
     "releaseYear": 2026,
     "deepLink": "sintonia://tune?channel=9",
-    "mediaUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    "mediaUrl": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     "broadcastWindow": { "startHour": 6, "endHour": 12 }
   }
 ]

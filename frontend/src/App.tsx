@@ -79,7 +79,7 @@ export function App() {
           style={{ background: 'radial-gradient(130% 100% at 50% 0%, transparent 55%, rgba(4,6,13,.8) 100%)' }} />
       </div>
 
-      <main className="relative z-10 h-full">
+      <main className={`relative z-10 h-full ${page === 'watching' ? 'pointer-events-none' : ''}`}>
         {page === 'profiles' && <Profiles />}
         {page === 'home' && <Home />}
         {page === 'watching' && <Watching />}

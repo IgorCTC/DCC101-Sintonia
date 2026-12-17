@@ -23,8 +23,8 @@ export function Watching() {
   const upNext = idx >= 0 ? queue[idx + 1] : queue[0];
 
   return (
-    <div className="absolute inset-0 z-10">
-      <div className="absolute left-[4vw] top-[4vh]">
+    <div className="pointer-events-none absolute inset-0 z-10">
+      <div className="pointer-events-auto absolute left-[4vw] top-[4vh]">
         <Focusable className="btn-ghost rounded-full backdrop-blur-md" onActivate={() => navigate('home')}>
           <IconBack className="h-5 w-5" />
           Guia
@@ -32,7 +32,10 @@ export function Watching() {
       </div>
 
       {upNext && playerState !== 'error' && (
-        <aside className="panel absolute right-[4vw] top-[13vh] w-72 animate-fade-up p-4" style={{ animationDelay: '250ms' }}>
+        <aside
+          className="panel pointer-events-auto absolute right-[4vw] top-[13vh] w-72 animate-fade-up p-4"
+          style={{ animationDelay: '250ms' }}
+        >
           <p className="text-[11px] font-bold tracking-[0.2em] text-mist-500">A SEGUIR NA FILA</p>
           <PosterArt id={upNext.id} title={upNext.title} sourceType={upNext.sourceType}
             posterUrl={upNext.posterUrl} className="mt-3 aspect-video rounded-xl" />
@@ -45,7 +48,7 @@ export function Watching() {
       )}
 
       {playerState === 'error' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-night-950/70">
+        <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-night-950/70">
           <div className="panel max-w-md animate-pop border-live-500/30 p-8 text-center">
             <IconAlert className="mx-auto h-12 w-12 text-live-400" />
             <h2 className="mt-4 font-display text-2xl font-bold">Não foi possível reproduzir</h2>
