@@ -50,6 +50,11 @@ Stack da prova de conceito.
 
 Pré-requisito: Node.js 20 ou superior.
 
+### Script de execução: (na raiz do projeto)
+```bash
+./scripts/exec.sh
+```
+
 **Backend**
 
 ```bash
