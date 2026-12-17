@@ -21,7 +21,7 @@ export function useRecommendation() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetchRecommendations({ profileId: profile.id, mood, limit: 8 });
+      const response = await fetchRecommendations({ profileId: profile.id, mood, limit: 12 });
       setQueue(response, key);
       return true;
     } catch (err) {

@@ -17,18 +17,18 @@
   },
   {
     "id": "vod-002",
-    "title": "Sintel",
-    "synopsis": "Uma jovem solitária atravessa paisagens hostis em busca de um dragão que criou.",
+    "title": "Oceano",
+    "synopsis": "Documentario sobre o oceano.",
     "sourceType": "vod",
     "provider": "Sintonia Play",
-    "genres": ["animacao", "aventura", "drama"],
-    "moodTags": ["focado", "nostalgico"],
+    "genres": ["documentario", "aventura", "acao, ciencia"],
+    "moodTags": ["focado", "neutro, animado"],
     "durationMinutes": 15,
     "ageRating": 12,
     "popularity": 0.68,
     "releaseYear": 2010,
     "deepLink": "sintonia://play?provider=sintonia-play&id=vod-002",
-    "mediaUrl": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+    "mediaUrl": "https://vjs.zencdn.net/v/oceans.mp4",
     "poster": "https://media.w3.org/2010/05/sintel/poster.png"
   },
   {
@@ -48,7 +48,7 @@
   },
   {
     "id": "vod-004",
-    "title": "Elephants Dream",
+    "title": "Flores",
     "synopsis": "Dois personagens exploram uma máquina gigantesca e surreal.",
     "sourceType": "vod",
     "provider": "Sintonia Play",
@@ -63,18 +63,33 @@
   },
   {
     "id": "vod-005",
-    "title": "For Bigger Escapes",
-    "synopsis": "Curta de ação com perseguições e humor rápido.",
+    "title": "Transito na cidade",
+    "synopsis": "Notícias do trânsito",
     "sourceType": "vod",
     "provider": "Sintonia Play",
-    "genres": ["acao", "comedia"],
-    "moodTags": ["animado"],
+    "genres": ["noticias", "documentario"],
+    "moodTags": ["animado", "neutro"],
     "durationMinutes": 1,
     "ageRating": 10,
     "popularity": 0.35,
     "releaseYear": 2015,
     "deepLink": "sintonia://play?provider=sintonia-play&id=vod-005",
-    "mediaUrl": "https://media.w3.org/2010/05/bunny/trailer.mp4"
+    "mediaUrl": "https://samplelib.com/mp4/sample-20s.mp4"
+  },
+  {
+    "id": "vod-006",
+    "title": "Vida no futebol",
+    "synopsis": "Matéria sobre voda dos jogadores",
+    "sourceType": "vod",
+    "provider": "Sintonia Play",
+    "genres": ["noticias", "documentario", "esporte"],
+    "moodTags": ["animado", "neutro"],
+    "durationMinutes": 1,
+    "ageRating": 10,
+    "popularity": 0.35,
+    "releaseYear": 2015,
+    "deepLink": "sintonia://play?provider=sintonia-play&id=vod-005",
+    "mediaUrl": "https://www.pexels.com/es-es/download/video/27832248/"
   },
   {
     "id": "ch-005",
@@ -126,5 +141,22 @@
     "deepLink": "sintonia://tune?channel=9",
     "mediaUrl": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8",
     "broadcastWindow": { "startHour": 6, "endHour": 12 }
+  },
+    {
+    "id": "ch-010",
+    "title": "Canal 10 — Educação",
+    "synopsis": "TV educativa.",
+    "sourceType": "broadcast",
+    "provider": "TV Aberta",
+    "channel": 9,
+    "genres": ["educacao", "noticias", "ciencia", "documentario"],
+    "moodTags": ["focado", "neutro"],
+    "durationMinutes": 60,
+    "ageRating": 0,
+    "popularity": 0.48,
+    "releaseYear": 2026,
+    "deepLink": "sintonia://tune?channel=9",
+    "mediaUrl": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4",
+    "broadcastWindow": { "startHour": 6, "endHour": 24 }
   }
 ]
