@@ -15,6 +15,16 @@ function getConfig() {
     timeoutMs: Number(process.env.LLM_TIMEOUT_MS ?? 12000),
   };
 }
+function extractJson(raw: string): string {
+  let text = raw.trim();
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  const first = text.indexOf('{');
+  const last = text.lastIndexOf('}');
+  if (first !== -1 && last !== -1 && last > first) {
+    text = text.slice(first, last + 1);
+  }
+  return text;
+}
 
 function heuristicFallback(
   candidates: ContentItem[],
@@ -46,7 +56,19 @@ export class OpenAIClient implements LLMClient {
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
+    const body: Record<string, unknown> = {
+      model,
+      temperature: 0.4,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: buildRankingPrompt(candidates, context, limit) },
+      ],
+    };
+    
+    if (process.env.LLM_RESPONSE_FORMAT === 'json_object') {
+      body.response_format = { type: 'json_object' };
+    }
+    
     try {
       const response = await fetch(`${baseUrl}/chat/completions`, {
         method: 'POST',
@@ -54,16 +76,9 @@ export class OpenAIClient implements LLMClient {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
         },
+        
         signal: controller.signal,
-        body: JSON.stringify({
-          model,
-          temperature: 0.4,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: buildRankingPrompt(candidates, context, limit) },
-          ],
-        }),
+        body: JSON.stringify(body),
       });
 
       if (!response.ok) {
@@ -75,7 +90,7 @@ export class OpenAIClient implements LLMClient {
       };
 
       const raw = payload.choices?.[0]?.message?.content ?? '{}';
-      const parsed = JSON.parse(raw) as { items?: LLMRankedItem[] };
+      const parsed = JSON.parse(extractJson(raw)) as { items?: LLMRankedItem[] };
       const validIds = new Set(candidates.map((item) => item.id));
 
       const items = (parsed.items ?? [])
