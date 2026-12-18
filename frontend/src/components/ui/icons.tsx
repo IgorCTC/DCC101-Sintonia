@@ -15,6 +15,8 @@ export const IconPlay = (p: P) => <S {...p}><path d="M7 4.5v15l13-7.5z" fill="cu
 export const IconPause = (p: P) => <S {...p}><rect x="6" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none" /><rect x="14.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none" /></S>;
 export const IconNext = (p: P) => <S {...p}><path d="M5 5l9 7-9 7z" fill="currentColor" stroke="none" /><rect x="16" y="5" width="3" height="14" rx="1" fill="currentColor" stroke="none" /></S>;
 export const IconPrev = (p: P) => <S {...p}><path d="M19 5l-9 7 9 7z" fill="currentColor" stroke="none" /><rect x="5" y="5" width="3" height="14" rx="1" fill="currentColor" stroke="none" /></S>;
+export const IconRewind = (p: P) => <S {...p}><path d="M11 5l-7 7 7 7z" fill="currentColor" stroke="none" /><path d="M20 5l-7 7 7 7z" fill="currentColor" stroke="none" /></S>;
+export const IconForward = (p: P) => <S {...p}><path d="M4 5l7 7-7 7z" fill="currentColor" stroke="none" /><path d="M13 5l7 7-7 7z" fill="currentColor" stroke="none" /></S>;
 export const IconBack = (p: P) => <S {...p}><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></S>;
 export const IconPlus = (p: P) => <S {...p}><path d="M12 5v14" /><path d="M5 12h14" /></S>;
 export const IconMinus = (p: P) => <S {...p}><path d="M5 12h14" /></S>;

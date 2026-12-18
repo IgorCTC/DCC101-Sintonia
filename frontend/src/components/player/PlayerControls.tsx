@@ -1,57 +1,38 @@
-import { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../store';
 import { useZap } from '../../hooks/useZap';
 import { Focusable } from '../navigation/Focusable';
-import { IconPlay, IconPause, IconNext, IconPrev, IconBack } from '../ui/icons';
-import { formatTime, formatScore } from "../../utils/formatter"
+import { SeekBar } from './SeekBar';
+import {
+  IconPlay, IconPause, IconNext, IconPrev, IconBack, IconRewind, IconForward,
+} from '../ui/icons';
+import { formatScore } from '../../utils/formatter';
 
-export function PlayerControls() {
+interface PlayerControlsProps {
+  onSeek?: (time: number) => void;
+  onSeekBy?: (delta: number) => void;
+}
+
+export function PlayerControls({ onSeek, onSeekBy }: PlayerControlsProps) {
   const currentItem = useAppStore((s) => s.currentItem);
   const playerState = useAppStore((s) => s.playerState);
   const progress = useAppStore((s) => s.progress);
   const duration = useAppStore((s) => s.duration);
+  const buffered = useAppStore((s) => s.buffered);
   const currentIndex = useAppStore((s) => s.currentIndex);
+  const visible = useAppStore((s) => s.controlsVisible);
   const setPlayerState = useAppStore((s) => s.setPlayerState);
   const navigate = useAppStore((s) => s.navigate);
   const { next, previous } = useZap();
 
-  const [visible, setVisible] = useState(true);
-  const hideTimer = useRef<number | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const playing = playerState === 'playing';
-
-  useEffect(() => {
-    const show = () => {
-      setVisible(true);
-      if (hideTimer.current) window.clearTimeout(hideTimer.current);
-      if (useAppStore.getState().playerState === 'playing') {
-        hideTimer.current = window.setTimeout(() => {
-          setVisible(false);
-          const a = document.activeElement as HTMLElement | null;
-          if (a && rootRef.current?.contains(a)) a.blur();
-        }, 3400);
-      }
-    };
-    show();
-    window.addEventListener('keydown', show);
-    window.addEventListener('mousemove', show);
-    window.addEventListener('focusin', show);
-    return () => {
-      window.removeEventListener('keydown', show);
-      window.removeEventListener('mousemove', show);
-      window.removeEventListener('focusin', show);
-      if (hideTimer.current) window.clearTimeout(hideTimer.current);
-    };
-  }, [playerState]);
-
   if (!currentItem) return null;
 
+  const playing = playerState === 'playing';
   const live = currentItem.sourceType === 'broadcast' && duration === 0;
-  const pct = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0;
+  const canSeek = duration > 0 && !!onSeekBy;
 
   return (
     <div
-      ref={rootRef}
+      data-player-chrome="true"
       data-hidden={!visible ? 'true' : undefined}
       className={`absolute inset-x-0 bottom-0 z-20 transition-all duration-300 ${
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'
@@ -67,18 +48,16 @@ export function PlayerControls() {
               ))}
             </span>
             <span className="chip bg-live-500 text-white">AO VIVO</span>
+            <span className="text-xs text-mist-500">Transmissão contínua — sem linha do tempo</span>
           </div>
         ) : (
-          <div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-              <div className="h-full rounded-full transition-all"
-                style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #38E8FF, #FF2E9A)' }} />
-            </div>
-            <div className="mt-1.5 flex justify-between text-xs font-medium tabular-nums text-mist-500">
-              <span>{formatTime(progress)}</span>
-              <span>{formatTime(duration)}</span>
-            </div>
-          </div>
+          <SeekBar
+            progress={progress}
+            duration={duration}
+            buffered={buffered}
+            disabled={!canSeek}
+            onSeek={onSeek}
+          />
         )}
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
@@ -94,11 +73,20 @@ export function PlayerControls() {
             <h2 className="mt-2 truncate font-display text-3xl font-bold">{currentItem.title}</h2>
             <p className="mt-1 line-clamp-1 text-mist-300">{currentItem.reason}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <Focusable ariaLabel="Anterior" onActivate={() => previous()} disabled={currentIndex === 0}
-              className="btn-ghost h-14 w-14 rounded-full p-0">
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Focusable ariaLabel="Item anterior da fila" onActivate={() => previous()}
+              disabled={currentIndex === 0} className="btn-ghost h-14 w-14 rounded-full p-0">
               <IconPrev className="h-6 w-6" />
             </Focusable>
+
+            <Focusable ariaLabel="Voltar 10 segundos" onActivate={() => onSeekBy?.(-10)}
+              disabled={!canSeek}
+              className="btn-ghost flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full p-0">
+              <IconRewind className="h-5 w-5" />
+              <span className="text-[9px] font-bold leading-none">10s</span>
+            </Focusable>
+
             <Focusable
               ariaLabel={playing ? 'Pausar' : 'Reproduzir'}
               onActivate={() => setPlayerState(playing ? 'paused' : 'playing')}
@@ -106,10 +94,19 @@ export function PlayerControls() {
             >
               {playing ? <IconPause className="h-7 w-7" /> : <IconPlay className="h-7 w-7" />}
             </Focusable>
-            <Focusable ariaLabel="Próximo" onActivate={() => void next()}
+
+            <Focusable ariaLabel="Avançar 10 segundos" onActivate={() => onSeekBy?.(10)}
+              disabled={!canSeek}
+              className="btn-ghost flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full p-0">
+              <IconForward className="h-5 w-5" />
+              <span className="text-[9px] font-bold leading-none">10s</span>
+            </Focusable>
+
+            <Focusable ariaLabel="Próximo item da fila" onActivate={() => void next()}
               className="btn-ghost h-14 w-14 rounded-full p-0">
               <IconNext className="h-6 w-6" />
             </Focusable>
+
             <Focusable onActivate={() => navigate('home')} className="btn-ghost h-14 rounded-full px-5">
               <IconBack className="h-5 w-5" />
               Guia
@@ -120,6 +117,7 @@ export function PlayerControls() {
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-mist-700">
           <span className="flex items-center gap-1.5"><span className="kbd">←→</span> navegar</span>
           <span className="flex items-center gap-1.5"><span className="kbd">OK</span> selecionar</span>
+          <span className="flex items-center gap-1.5"><span className="kbd">←→</span> na barra: ±10s</span>
           <span className="flex items-center gap-1.5"><span className="kbd">Espaço</span> play/pause</span>
           <span className="flex items-center gap-1.5"><span className="kbd">Esc</span> voltar</span>
         </div>

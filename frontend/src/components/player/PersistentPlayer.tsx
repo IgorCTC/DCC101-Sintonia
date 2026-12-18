@@ -38,7 +38,10 @@ export function PersistentPlayer() {
     }
   };
 
-  useVideoEngine(videoRef, { onEnded: () => void next(), onError: handleError });
+  const { seek, seekBy } = useVideoEngine(videoRef, {
+    onEnded: () => void next(),
+    onError: handleError,
+  });
 
   useEffect(() => {
     if (!isTransitioning) return;
@@ -72,7 +75,7 @@ export function PersistentPlayer() {
         </div>
       )}
 
-      {showControls && <PlayerControls />}
+      {showControls && <PlayerControls onSeek={seek} onSeekBy={seekBy} />}
     </div>
   );
 }
