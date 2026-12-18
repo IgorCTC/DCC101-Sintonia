@@ -88,8 +88,23 @@
     "ageRating": 10,
     "popularity": 0.35,
     "releaseYear": 2015,
-    "deepLink": "sintonia://play?provider=sintonia-play&id=vod-005",
+    "deepLink": "sintonia://play?provider=sintonia-play&id=vod-006",
     "mediaUrl": "https://www.pexels.com/es-es/download/video/27832248/"
+  },
+    {
+    "id": "vod-007",
+    "title": "Caminandes: Llamigos",
+    "synopsis": "Uma lhama e um pinguim disputam comida na Patagônia.",
+    "sourceType": "vod",
+    "provider": "Sintonia Play",
+    "genres": ["animacao", "comedia", "familia"],
+    "moodTags": ["animado"],
+    "durationMinutes": 3,
+    "ageRating": 0,
+    "popularity": 0.60,
+    "releaseYear": 2016,
+    "deepLink": "sintonia://play?provider=sintonia-play&id=vod-007",
+    "mediaUrl": "/media/caminandes.mp4"
   },
   {
     "id": "ch-005",
@@ -155,7 +170,7 @@
     "ageRating": 0,
     "popularity": 0.48,
     "releaseYear": 2026,
-    "deepLink": "sintonia://tune?channel=9",
+    "deepLink": "sintonia://tune?channel=10",
     "mediaUrl": "https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4",
     "broadcastWindow": { "startHour": 6, "endHour": 24 }
   }
