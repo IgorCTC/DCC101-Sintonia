@@ -339,15 +339,3 @@ A numeração 1–16 foi preservada porque é referenciada por outros documentos
 6. Autenticação, perfis por dispositivo e métricas de qualidade da recomendação.
 
 ---
-
-## 8. Divisão de trabalho sugerida
-
-| Frente | Responsável sugerido | Entregáveis |
-|---|---|---|
-| Frontend TV (feed, player persistente, foco D-pad) | Isadora | `components/`, `pages/`, `hooks/`, `store/` |
-| Backend e contratos (API, camadas, catálogo) | Igor | `routes/`, `controllers/`, `services/`, `data/`, `API.md` |
-| Engine de IA (contexto, híbrido, LLM, prompts) | Filipe | `ai/`, ajustes de prompt, testes da engine |
-
-A divisão é sugestão de organização; as decisões deste documento são do grupo.
-
----
